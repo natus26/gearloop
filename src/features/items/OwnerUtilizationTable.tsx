@@ -231,7 +231,7 @@ export function OwnerUtilizationTable({
                   variant="outline"
                   size="sm"
                   disabled={!canPrev}
-                  onClick={() => fetchPage(data.range.from, data.range.to, pagination.page - 1, limit)}
+                  onClick={() => fetchPage(data.range.from, data.range.to, pagination.page - 1, String(pagination.limit))}
                 >
                   Trang trước
                 </Button>
@@ -240,7 +240,7 @@ export function OwnerUtilizationTable({
                   variant="outline"
                   size="sm"
                   disabled={!canNext}
-                  onClick={() => fetchPage(data.range.from, data.range.to, pagination.page + 1, limit)}
+                  onClick={() => fetchPage(data.range.from, data.range.to, pagination.page + 1, String(pagination.limit))}
                 >
                   Trang sau
                 </Button>
