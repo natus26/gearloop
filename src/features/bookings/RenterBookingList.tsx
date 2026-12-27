@@ -259,7 +259,7 @@ export function RenterBookingList({
                       {booking.issuedVoucher.code}
                     </strong>
                     <span className="mt-1 block text-xs">
-                      Giảm {booking.issuedVoucher.discountPercent}%, tự áp dụng một lần khi gửi yêu cầu kế tiếp.
+                      Giảm {booking.issuedVoucher.discountPercent}%. Chọn phiếu khi gửi yêu cầu thuê để được giảm giá.
                       {booking.issuedVoucher.redeemedBookingId
                         ? ` Đã dùng cho đơn #${booking.issuedVoucher.redeemedBookingId}.`
                         : " Chưa dùng."}
