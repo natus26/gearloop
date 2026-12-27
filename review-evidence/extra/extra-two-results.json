@@ -1,0 +1,45 @@
+{
+  "baseline": "10b10953cf2f193c4d92668db5169b8c2474263c",
+  "method": "Real services, real migrated PostgreSQL, API response adapter; no mocked repositories",
+  "custody": {
+    "itemId": 5,
+    "firstBooking": 1,
+    "secondBooking": 2,
+    "firstReturnReportCount": 0,
+    "simultaneousPickedUp": [
+      {
+        "id": 1,
+        "renterId": 4,
+        "status": "PICKED_UP"
+      },
+      {
+        "id": 2,
+        "renterId": 5,
+        "status": "PICKED_UP"
+      }
+    ],
+    "expected": "Second pickup rejected until first custody is closed",
+    "result": "REPRODUCED"
+  },
+  "totalOverflow": {
+    "itemId": 6,
+    "pricePerDayVnd": 36000000,
+    "days": 60,
+    "totalVnd": 2160000000,
+    "postgresIntMaximum": 2147483647,
+    "responseStatus": 500,
+    "payload": {
+      "error": "Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.",
+      "code": "ERR-SYS-001"
+    },
+    "bookingCountBefore": 0,
+    "bookingCountAfter": 0,
+    "rollbackVerified": true,
+    "databaseError": {
+      "name": "PrismaClientUnknownRequestError"
+    },
+    "fiftyNineDayControlTotal": 2124000000,
+    "expected": "Reject out-of-range total with validation error",
+    "result": "REPRODUCED"
+  }
+}
