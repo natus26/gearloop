@@ -1,5 +1,3 @@
-> Tài liệu lưu phiên kiểm thử gốc. Xem [bốn finding đang nộp](current-review.md) để dùng số thứ tự hiện hành.
-
 # Minh chứng kiểm thử GearLoop DR-F01–F07
 
 Bản gốc dùng để tái hiện là `10b1095`. Kết quả sau sửa trong thư mục này được ghi khi chạy bản gộp `328fa04` trên Docker và PostgreSQL riêng, gồm 7 ca đích và 813/813 test Vitest. Các nhánh `fix/dr-f01-…` đến `fix/dr-f07-…` chứa diff riêng để xem từng lỗi.

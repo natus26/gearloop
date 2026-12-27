@@ -1,4 +1,6 @@
-# Minh chứng DR đang nộp
+> Đây là lần rút gọn đã lưu. [Xem hướng dẫn đủ bảy finding đang dùng](README.md).
+
+# Hồ sơ bốn finding trong lần rút gọn
 
 Bốn finding theo thứ tự hiện tại: DR-F01 phân trang, DR-F02 cảnh báo lịch rảnh, DR-F03 dự kiến cọc và DR-F04 mất tin khi restart. Hai lỗi cuối lần lượt mang mã DR-F06 và DR-F07 trong lần chạy hồi quy gốc. Log gốc giữ nguyên mã lúc chạy để đối chiếu đúng bằng chứng.
 
