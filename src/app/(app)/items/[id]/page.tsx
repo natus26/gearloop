@@ -365,6 +365,7 @@ export default async function ItemDetailPage({
               rateTiers={detail.rateTiers}
               replacementValueVnd={detail.replacementValueVnd}
               depositPercent={detail.deposit?.percent ?? null}
+              depositCapPercent={detail.depositCapPercent}
               availabilityWindows={detail.availabilityWindows}
               pickupPoints={detail.pickupPoints}
               viewerState={viewerState}

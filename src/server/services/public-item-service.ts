@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { resolveDepositCapPercent } from "../../features/deposits/rules";
 import type { ItemSearchQuery } from "../../lib/validation/item-search";
 import { AppError } from "../errors";
 import {
@@ -8,6 +9,7 @@ import {
   type PublicCategoryRow,
   type PublicItemCardRow,
 } from "../repositories/public-item-repository";
+import { itemRepository } from "../repositories/item.repository";
 
 export type PublicItemCard = {
   id: number;
@@ -55,6 +57,7 @@ export type PublicItemDetail = {
   rateTiers: PublicRateTier[];
   dailyPriceVnd: number | null;
   deposit: { percent: number; amountVnd: number } | null;
+  depositCapPercent: number;
   availabilityWindows: PublicAvailabilityWindow[];
   pickupPoints: PublicPickupPoint[];
 };
@@ -116,10 +119,15 @@ export async function getPublicItemDetail(
     (min, tier) => Math.min(min, tier.pricePerDayVnd),
     Number.POSITIVE_INFINITY,
   );
-  const deposit = row.depositPolicy
+  const capSetting = await itemRepository.findPolicyValue("deposit_cap_percent", db);
+  const depositCapPercent = resolveDepositCapPercent(capSetting?.value);
+  const depositPercent = row.depositPolicy
+    ? Math.min(row.depositPolicy.percent, depositCapPercent)
+    : null;
+  const deposit = depositPercent !== null
     ? {
-        percent: row.depositPolicy.percent,
-        amountVnd: Math.round((row.replacementValueVnd * row.depositPolicy.percent) / 100),
+        percent: depositPercent,
+        amountVnd: Math.round((row.replacementValueVnd * depositPercent) / 100),
       }
     : null;
 
@@ -140,6 +148,7 @@ export async function getPublicItemDetail(
     })),
     dailyPriceVnd: Number.isFinite(minPrice) ? minPrice : null,
     deposit,
+    depositCapPercent,
     availabilityWindows: groupFreeDays(row.calendarDays.map((day) => day.date)),
     pickupPoints: (row.pickupPoints ?? []).map(({ pickupPoint }) => ({
       id: pickupPoint.id,
