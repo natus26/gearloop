@@ -20,7 +20,7 @@ Không cần cài Docker/Node/PostgreSQL trên máy — mọi thứ chạy trên
 
 1. Đăng nhập [github.com](https://github.com) và mở repo `https://github.com/BTL-IT3180/gearloop`.
 2. Bấm nút xanh **Code** → tab **Codespaces** → **Create codespace on main**; đợi trình duyệt mở cửa sổ VS Code trên web.
-3. Trong terminal của Codespace chạy `docker compose up --build`, đợi log hiện `Ready`.
+3. Trong terminal của Codespace chạy `docker compose up --build`, đợi log hiện `Ready`. Nếu dùng DB demo mới, chạy một lần `docker compose exec app npm run db:seed` từ terminal thứ hai.
 4. Codespace tự phát hiện cổng `4300` → bấm **Open in Browser**. Bỏ lỡ thì vào tab **PORTS** → dòng `4300` → biểu tượng địa cầu.
 
 Chia sẻ link cho người khác xem: tab **PORTS** → chuột phải dòng `4300` → **Port Visibility** → **Public**. Đóng Codespace khi xong để tiết kiệm giờ miễn phí: [github.com/codespaces](https://github.com/codespaces) → **Stop codespace**.
@@ -35,7 +35,7 @@ cd gearloop
 docker compose up --build
 ```
 
-Đợi log hiện `Ready` rồi mở `http://localhost:4300`. Container tự chạy migration và nạp dữ liệu mẫu ở lần khởi động đầu tiên (seed giữ dữ liệu nghiệp vụ — xem mục 8).
+Đợi log hiện `Ready` rồi mở `http://localhost:4300`. Container tự chạy migration. Trên DB demo mới, nạp dữ liệu mẫu một lần bằng `docker compose exec app npm run db:seed`.
 
 ### Cổng sử dụng
 

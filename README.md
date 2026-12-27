@@ -40,7 +40,8 @@ docker compose up --build
 ```
 
 Đợi tới khi log hiện `Ready`, rồi mở `http://localhost:4300`. App tự chạy
-migration và nạp dữ liệu mẫu ở lần khởi động đầu tiên.
+migration. Để dùng dữ liệu mẫu trên cơ sở dữ liệu demo mới, chạy một lần
+`docker compose exec app npm run db:seed` sau khi ứng dụng sẵn sàng.
 
 ### Cổng sử dụng
 
