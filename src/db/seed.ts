@@ -1,7 +1,7 @@
 /**
  * Seed dữ liệu mẫu GearLoop (GL-109).
- * Có booking/ledger/audit: bỏ qua và exit 0, không xóa dữ liệu nghiệp vụ.
- * Chưa có nghiệp vụ: wipe + seed trong một transaction, rollback nếu có lỗi.
+ * Chỉ nạp dữ liệu mẫu trên cơ sở dữ liệu trống, trong một transaction.
+ * Nếu đã có dữ liệu, báo bỏ qua và thoát thành công.
  * Mật khẩu mọi tài khoản demo: demo123 (hash bcrypt — ADR-002).
  */
 import { Prisma, PrismaClient } from "@prisma/client";
@@ -21,33 +21,7 @@ function dayFromToday(offsetDays: number): Date {
   return d;
 }
 
-async function wipe(tx: Prisma.TransactionClient) {
-  // Thứ tự xoá: bảng con → bảng cha.
-  await tx.notification.deleteMany();
-  await tx.damageClaim.deleteMany();
-  await tx.conditionPhotoUpload.deleteMany();
-  await tx.conditionReportEntry.deleteMany();
-  await tx.conditionReport.deleteMany();
-  await tx.review.deleteMany();
-  await tx.calendarDay.deleteMany();
-  await tx.rentalVoucher.deleteMany();
-  await tx.booking.deleteMany();
-  await tx.itemPickupPoint.deleteMany();
-  await tx.rateTier.deleteMany();
-  await tx.depositPolicy.deleteMany();
-  await tx.itemPhoto.deleteMany();
-  await tx.item.deleteMany();
-  await tx.pickupPoint.deleteMany();
-  await tx.checklistTemplateItem.deleteMany();
-  await tx.category.deleteMany();
-  await tx.user.deleteMany();
-  await tx.policySetting.deleteMany();
-}
-
 async function seed(tx: Prisma.TransactionClient) {
-  console.log("→ Xoá dữ liệu cũ ...");
-  await wipe(tx);
-
   console.log("→ Tạo PolicySetting ...");
   await tx.policySetting.createMany({
     data: [
@@ -321,11 +295,16 @@ async function seed(tx: Prisma.TransactionClient) {
 
 async function main() {
   await prisma.$transaction(async (tx) => {
-    const [bookings, ledger, audits] = await Promise.all([
-      tx.booking.count(), tx.depositLedger.count(), tx.auditLog.count(),
+    // Các bảng nghiệp vụ còn lại tham chiếu ít nhất một trong các bảng này.
+    const existingRows = await Promise.all([
+      tx.user.findFirst({ select: { id: true } }),
+      tx.category.findFirst({ select: { id: true } }),
+      tx.policySetting.findFirst({ select: { key: true } }),
+      tx.auditLog.findFirst({ select: { id: true } }),
+      tx.revokedAuthSession.findFirst({ select: { id: true } }),
     ]);
-    if (bookings > 0 || ledger > 0 || audits > 0) {
-      console.log("Skip seed: existing booking/ledger/audit data is preserved.");
+    if (existingRows.some((row) => row !== null)) {
+      console.log("Skip seed: database already contains data.");
       return;
     }
     await seed(tx);
@@ -335,6 +314,6 @@ async function main() {
 main()
   .catch((e) => {
     console.error("Seed thất bại:", e);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());

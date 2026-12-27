@@ -32,7 +32,6 @@ beforeEach(async () => {
   });
   expect(migration.status).toBe(0);
   db = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
-  expect(runSeed().status).toBe(0);
 }, 30_000);
 
 afterEach(async () => {
@@ -62,8 +61,13 @@ async function snapshot() {
   };
 }
 
-it("can reseed demo-only data without duplicating it", async () => {
+it("seeds an empty database and skips a second run without changing its data", async () => {
   expect(runSeed().status).toBe(0);
+  const before = await snapshot();
+  const secondRun = runSeed();
+  expect(secondRun.status).toBe(0);
+  expect(secondRun.stdout).toContain("Skip seed:");
+  expect(await snapshot()).toEqual(before);
   expect(await db.user.count()).toBe(6);
   expect(await db.item.count()).toBe(4);
   expect(await db.pickupPoint.count()).toBe(3);
@@ -77,14 +81,38 @@ it("can reseed demo-only data without duplicating it", async () => {
   }
 });
 
-it("rolls back the wipe if loading sample data fails", async () => {
+it("preserves a listing created before any bookings, deposits, or audit entries", async () => {
+  expect(runSeed().status).toBe(0);
+  const demoItem = await db.item.findFirstOrThrow();
+  const listing = await db.item.create({
+    data: {
+      ownerId: demoItem.ownerId,
+      categoryId: demoItem.categoryId,
+      title: "Owner listing before first booking",
+      description: demoItem.description,
+      condition: demoItem.condition,
+      replacementValueVnd: demoItem.replacementValueVnd,
+      status: "ACTIVE",
+    },
+  });
   const before = await snapshot();
-  await db.$executeRawUnsafe(`CREATE FUNCTION reject_seed_policy() RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN RAISE EXCEPTION 'Injected seed failure' USING ERRCODE = '23514'; END; $$`);
-  await db.$executeRawUnsafe(`CREATE TRIGGER reject_seed_policy BEFORE INSERT ON "PolicySetting"
-    FOR EACH ROW EXECUTE FUNCTION reject_seed_policy()`);
+  expect([before.bookings, before.ledger, before.audits]).toEqual([[], [], []]);
   const result = runSeed();
-  expect(result.status).not.toBe(0);
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain("Skip seed:");
+  expect(await db.item.findUnique({ where: { id: listing.id } })).toEqual(listing);
+  expect(await snapshot()).toEqual(before);
+});
+
+it("rolls back partially loaded sample data if seeding fails", async () => {
+  const before = await snapshot();
+  await db.$executeRawUnsafe(`CREATE FUNCTION reject_seed_category() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'Injected seed failure' USING ERRCODE = '23514'; END; $$`);
+  await db.$executeRawUnsafe(`CREATE TRIGGER reject_seed_category BEFORE INSERT ON "Category"
+    FOR EACH ROW EXECUTE FUNCTION reject_seed_category()`);
+  const result = runSeed();
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Injected seed failure");
   expect(await snapshot()).toEqual(before);
 });
 
@@ -95,6 +123,7 @@ it.each(["audit-only", "booked-without-ledger", "ledger"])(
       expect(await db.booking.count()).toBe(0);
       expect(await db.depositLedger.count()).toBe(0);
     } else {
+      expect(runSeed().status).toBe(0);
       const renter = await db.user.findFirstOrThrow({ where: { role: "RENTER" } });
       const day = await db.calendarDay.findFirstOrThrow({ where: { kind: "FREE" } });
       const booking = await db.booking.create({ data: { itemId: day.itemId, renterId: renter.id,
@@ -116,6 +145,7 @@ it.each(["audit-only", "booked-without-ledger", "ledger"])(
 );
 
 it("covers every advertised calendar duration (1..60 days) including 4-day stove rental", async () => {
+  expect(runSeed().status).toBe(0);
   const items = await db.item.findMany({
     include: { rateTiers: { orderBy: { minDays: "asc" } }, depositPolicy: true },
   });

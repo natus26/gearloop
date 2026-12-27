@@ -566,9 +566,8 @@ stateDiagram-v2
 - ConditionPhotoUpload đã gắn biên bản (`attachedReportId` NOT NULL) cũng không
   sửa, xóa được (trigger cùng migration, lỗi 23514); TRUNCATE bị chặn. Ảnh chờ vẫn
   được gắn (NULL → reportId) và dọn khi quá hạn (#282).
-- AuditLog có trigger chặn UPDATE/DELETE. Seed phát hiện booking/ledger/audit
-  thì bỏ qua và exit 0. Khi chưa có nghiệp vụ, wipe + seed là một transaction
-  SERIALIZABLE; lỗi rollback toàn bộ, CalendarDay xóa trước Booking.
+- AuditLog có trigger chặn UPDATE/DELETE. Seed chỉ ghi dữ liệu mẫu vào database
+  trống trong một transaction SERIALIZABLE; lỗi rollback toàn bộ lần nạp.
 - AuditLog.actorId, DepositLedger.createdById và DamageClaim.resolvedById dùng
   ON DELETE RESTRICT. Xóa user có lịch sử bị FK từ chối trực tiếp (23503), không
   SET NULL gây UPDATE ngầm vào bảng append-only. isActive dùng khóa tài khoản;

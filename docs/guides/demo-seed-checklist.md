@@ -18,7 +18,7 @@ Tất cả 6 tài khoản dưới đây đều ở trạng thái hoạt động 
 
 ### Lưu ý quan trọng về dữ liệu Booking sau khi seed
 - **`npm run db:seed` KHÔNG tạo sẵn bất kỳ `Booking` nào.** Seed chỉ nạp: 6 user, 3 category kèm checklist mẫu, 4 thiết bị (`Item`), 240 dòng lịch `FREE` (60 ngày/thiết bị tính từ hôm nay theo UTC) và 3 cấu hình `PolicySetting` (`claim_window_hours=48`, `deposit_cap_percent=50`, `suspension_threshold=3`).
-- Lý do: `src/db/seed.ts` kiểm tra số lượng `Booking`, `DepositLedger`, `AuditLog` trước khi wipe — chỉ cần một trong ba bảng có dữ liệu là seed bỏ qua để bảo vệ dữ liệu nghiệp vụ hiện có.
+- `src/db/seed.ts` chỉ nạp mẫu vào database trống. Nếu đã có dữ liệu, lệnh báo bỏ qua và giữ nguyên dữ liệu hiện có.
 - Trạng thái booking đã được chủ đồ duyệt trong schema là **`APPROVED`** (không phải `CONFIRMED`). Nếu kịch bản demo cần một booking ở trạng thái `APPROVED` hoặc `PICKED_UP`, hãy tạo trực tiếp lúc demo (ví dụ: `an@gearloop.local` đặt thuê `Sony A7 III` → `mai@gearloop.local` bấm duyệt).
 
 ## 2. Kiểm tra nhanh môi trường Docker trước giờ demo
@@ -27,6 +27,7 @@ Tất cả 6 tài khoản dưới đây đều ở trạng thái hoạt động 
    ```bash
    docker compose up -d --build
    ```
+   Với database demo mới, chờ app sẵn sàng rồi chạy `docker compose exec app npm run db:seed`.
 2. Kiểm tra kết nối app & DB qua `http://localhost:4300/api/health` → kỳ vọng trả về `{"data":{"ok":true,"db":"up"}}`.
 3. Mở sẵn 2 cửa sổ trình duyệt (thường + Ẩn danh) để chuyển nhanh giữa vai trò Renter/Owner và Admin.
 
@@ -49,3 +50,4 @@ Tất cả 6 tài khoản dưới đây đều ở trạng thái hoạt động 
   docker compose down -v
   docker compose up -d --build
   ```
+  Chờ app sẵn sàng rồi chạy `docker compose exec app npm run db:seed`.

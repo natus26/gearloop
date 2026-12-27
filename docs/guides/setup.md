@@ -66,7 +66,7 @@ npm run db:seed               # nạp dữ liệu mẫu
 npm run dev                   # http://localhost:3000
 ```
 
-Makefile hỗ trợ các phím tắt tương ứng (chạy trong Git Bash/Make): `make db` — bật PostgreSQL và chờ container healthy; `make setup` — lần đầu: migrate + seed (bỏ qua seed nếu đã có booking/ledger/audit); `make dev` — migrate rồi chạy `npm run dev`, không seed lại, không xoá dữ liệu; `make down` — dừng container, giữ dữ liệu trong volume; `make reset` — `docker compose down -v` rồi `make setup` (xoá volume chứa dữ liệu PostgreSQL).
+Makefile hỗ trợ các phím tắt tương ứng (chạy trong Git Bash/Make): `make db` — bật PostgreSQL và chờ container healthy; `make setup` — lần đầu: migrate + seed (bỏ qua seed nếu đã có dữ liệu); `make dev` — migrate rồi chạy `npm run dev`; `make down` — dừng container, giữ dữ liệu trong volume; `make reset` — `docker compose down -v` rồi `make setup` (xoá volume chứa dữ liệu PostgreSQL).
 
 ## 5. Biến môi trường
 
@@ -119,7 +119,7 @@ DATABASE_URL=postgres://gearloop:gearloop@localhost:55433/gearloop_test
 AUTH_SECRET=test-secret-do-not-use-in-prod-0123456789abcdef
 ```
 
-`AUTH_SECRET` đưa vào để đủ biến môi trường cho ứng dụng như `.env`. Với giá trị trên, `make test` bật PostgreSQL Docker rồi gọi `scripts/prepare-test-db.ts`: kết nối database quản trị `postgres` trên chính server trong URL test, tạo `gearloop_test` nếu chưa có, chạy `migrate deploy`, seed rồi `npm test`. Tài khoản cần quyền tạo database nếu DB test chưa tồn tại. Target test dùng lệnh Node/npm, chạy được từ PowerShell lẫn Git Bash mà không cần lệnh POSIX `test`/`grep` hay source `.env.test`. Cảnh báo của Makefile: dữ liệu trong database kiểm thử có thể bị xóa khi seed.
+`AUTH_SECRET` đưa vào để đủ biến môi trường cho ứng dụng như `.env`. Với giá trị trên, `make test` bật PostgreSQL Docker rồi gọi `scripts/prepare-test-db.ts`: kết nối database quản trị `postgres` trên chính server trong URL test, tạo `gearloop_test` nếu chưa có, chạy `migrate deploy`, seed rồi `npm test`. Tài khoản cần quyền tạo database nếu DB test chưa tồn tại. Target test dùng lệnh Node/npm, chạy được từ PowerShell lẫn Git Bash mà không cần lệnh POSIX `test`/`grep` hay source `.env.test`.
 
 ### 7.2. Lệnh nhanh
 
@@ -149,8 +149,8 @@ không mock; Vitest chạy tuần tự vì dùng chung database. Phạm vi từn
 ## 8. Ghi chú seed và migration
 
 - Thứ tự bắt buộc: `npm run db:deploy` (`prisma migrate deploy`) **trước** `npm run db:seed`. Migration cài CHECK, partial unique index và trigger mà `db push` không tạo — không dùng `db push` để đồng bộ schema.
-- Docker tự lo: lệnh khởi động container chạy `migrate deploy` rồi seed trước khi mở cổng app.
-- Seed giữ dữ liệu nghiệp vụ: trước khi wipe, seed kiểm tra `Booking`, `DepositLedger`, `AuditLog`; còn dữ liệu ở bất kỳ bảng nào thì bỏ qua và exit 0 để app tiếp tục chạy. Khi cả ba bảng trống, dữ liệu mẫu được tạo lại trong một transaction SERIALIZABLE; lỗi giữa chừng rollback toàn bộ và `CalendarDay` được xoá trước `Booking`. Không vô hiệu trigger append-only của ledger/audit để seed.
+- Khi khởi động, Docker chạy migration rồi mở ứng dụng. Nạp dữ liệu mẫu riêng bằng `docker compose exec app npm run db:seed` trên DB demo mới.
+- `db:seed` chỉ thêm dữ liệu mẫu vào DB trống. Nếu DB đã có dữ liệu, lệnh báo bỏ qua và thoát 0. Bước kiểm tra và ghi mẫu chạy trong một transaction; nếu có lỗi giữa chừng thì toàn bộ lần nạp được hoàn tác.
 - Không reset DB dùng chung. `npm run db:reset` (xoá sạch dữ liệu + migrate + seed lại) và `make reset` (xoá Docker volume) chỉ dùng cho database local có thể mất dữ liệu, là thao tác riêng có chủ đích; `db:reset` tự từ chối `DATABASE_URL` không trỏ tới database local, `NODE_ENV=production` (từ shell hoặc `.env`), và `.env` khai báo trùng `DATABASE_URL`/`NODE_ENV`; script đọc `.env` bằng `process.loadEnvFile` nên cần **Node.js ≥ 20.12** (biến đã export luôn thắng `.env`).
 - DB đã tạo bằng `db push` không chạy migration đầu tiên trực tiếp; DB OWNER cần chuẩn bị baseline/upgrade riêng. Chi tiết ràng buộc và lịch sử migration: [../architecture/database-design.md](../architecture/database-design.md) và [../architecture/adrs/005-prisma-migrations.md](../architecture/adrs/005-prisma-migrations.md).
 
