@@ -1,0 +1,7 @@
+{
+  "sourceBooking": 2,
+  "nextBooking": 3,
+  "message": "Giảm 10%, tự áp dụng một lần khi gửi yêu cầu kế tiếp. Chưa dùng.",
+  "discountVnd": 0,
+  "walletStatus": "AVAILABLE"
+}

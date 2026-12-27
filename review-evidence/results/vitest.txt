@@ -1,0 +1,184 @@
+docker : warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please
+migrate to a Prisma config file (e.g., `prisma.config.ts`).
+At line:6 char:1
++ docker run --rm --network container:gearloop-dr-fixed-db-1 --mount "t ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warn The config...ma.config.ts`).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+For more information, see: https://pris.ly/prisma-config
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "gearloop_test", schema "public" at "127.0.0.1:5432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20261101000000_booking_calendar_ledger_integrity`
+Applying migration `20261101010000_harden_booking_history`
+Applying migration `20261101020000_restrict_historical_user_deletion`
+Applying migration `20261127000000_revoke_auth_sessions`
+Applying migration `20261130000000_add_booking_cancelled_and_notifications`
+Applying migration `20261210000000_add_cancellation_vouchers_and_rent_refund_policy`
+Applying migration `20261214000000_protect_booking_voucher_snapshots`
+Applying migration `20261217000000_add_condition_photo_uploads`
+Applying migration `20261218000000_condition_report_append_only`
+Applying migration `20261218010000_add_item_condition`
+Applying migration `20261219000000_add_pickup_points`
+Applying migration `20261219010000_mutual_review_contract`
+Applying migration `20261219120000_add_saved_search_alerts`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261101000000_booking_calendar_ledger_integrity/
+    └─ migration.sql
+  └─ 20261101010000_harden_booking_history/
+    └─ migration.sql
+  └─ 20261101020000_restrict_historical_user_deletion/
+    └─ migration.sql
+  └─ 20261127000000_revoke_auth_sessions/
+    └─ migration.sql
+  └─ 20261130000000_add_booking_cancelled_and_notifications/
+    └─ migration.sql
+  └─ 20261210000000_add_cancellation_vouchers_and_rent_refund_policy/
+    └─ migration.sql
+  └─ 20261214000000_protect_booking_voucher_snapshots/
+    └─ migration.sql
+  └─ 20261217000000_add_condition_photo_uploads/
+    └─ migration.sql
+  └─ 20261218000000_condition_report_append_only/
+    └─ migration.sql
+  └─ 20261218010000_add_item_condition/
+    └─ migration.sql
+  └─ 20261219000000_add_pickup_points/
+    └─ migration.sql
+  └─ 20261219010000_mutual_review_contract/
+    └─ migration.sql
+  └─ 20261219120000_add_saved_search_alerts/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+> gearloop@0.1.0 db:seed
+> tsx src/db/seed.ts
+
+→ Xoá dữ liệu cũ ...
+→ Tạo PolicySetting ...
+→ Tạo users (tài khoản demo) ...
+→ Tạo categories + checklist ...
+→ Tạo điểm nhận đồ công khai (PickupPoint) ...
+→ Tạo items + giá theo ngày + tiền cọc + lịch 60 ngày ...
+
+✔ Seed xong: 6 users (1 admin, 2 owners, 3 renters), 3 categories, 3 pickup points, 4 items, 240 calendar days, 3 PolicySettings.
+
+> gearloop@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /app
+
+ ✓ tests/schema-integrity.test.ts (89 tests) 3676ms
+ ✓ tests/mutual-review.test.ts (7 tests) 18349ms
+   ✓ E4-F9-T2 (#312): API & ràng buộc đánh giá hai chiều trên PostgreSQL thật > AC-015-03, AC-015-05, AC-015-06, AC-015-08: Mọi yêu cầu bị từ chối đều trả đúng mã lỗi và giữ nguyên tổng điểm & số lượt  562ms
+   ✓ E4-F9-T2 (#312): API & ràng buộc đánh giá hai chiều trên PostgreSQL thật > Migration bảo toàn dữ liệu: giữ nguyên 100% bản ghi Review cũ và backfill đúng targetId trước/sau chuyển đổi  15048ms
+ ✓ tests/handover-lifecycle.test.ts (9 tests) 4819ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-01 & AC-011-01 & AC-011-05: Renter nhận đồ -> PICKED_UP -> Owner trả đồ -> RETURNED (DB returnedAt + 48h auto-release)  376ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > E4-F4-T4 (#290): từ chối mã OTC sai, mã thuộc lượt thuê khác, mã dùng nhầm giai đoạn nhận/trả và mã đã dùng  388ms
+ ✓ tests/public-item-repository.test.ts (31 tests) 5878ms
+   ✓ Kho tin công khai (public-item-repository) > AC-004-01 — danh sách tin công khai > chỉ tính tin ACTIVE của chủ đang hoạt động: bỏ SUSPENDED, ARCHIVED và chủ bị khóa  358ms
+ ✓ tests/moderation-policy-and-sync.test.ts (33 tests) 46ms
+ ✓ tests/bookings-lifecycle.test.ts (11 tests) 4297ms
+ ✓ tests/saved-search-alerts.test.ts (11 tests) 3353ms
+ ✓ tests/bookings-integration.test.ts (13 tests) 3793ms
+ ✓ tests/item-edit-archive-concurrency.test.ts (8 tests) 4154ms
+   ✓ E4-F4-T1 (#287): sửa và lưu trữ tin an toàn khi chạy đồng thời trên PostgreSQL > K1: Owner lưu trữ tin ⟂ Renter đặt thuê — chỉ một bên thắng, không có tin ARCHIVED kèm lượt thuê đang chạy  347ms
+   ✓ E4-F4-T1 (#287): sửa và lưu trữ tin an toàn khi chạy đồng thời trên PostgreSQL > Bảng c C1–C4, C9: lưu trữ bị chặn ở DEPOSIT_HELD/APPROVED/PICKED_UP mà không đổi dữ liệu, cho phép khi đã RETURNED  342ms
+ ✓ tests/booking-cancel-policy.test.ts (15 tests) 4394ms
+   ✓ #295 · Ngưỡng 3 vi phạm / 30 ngày của Owner và hoãn khóa (Q-A2 / Q9) > ghi cờ owner.suspension_review_required ở lần thứ 3 trong 30 ngày, không tự khóa và hoãn khóa khi còn đơn đang chạy  595ms
+ ✓ tests/moderation-concurrency.test.ts (4 tests) 3576ms
+   ✓ E4-F2-T4 (#280): Kiểm thử đồng thời PostgreSQL thật cho kiểm duyệt Q9 + đặt thuê/trả đồ/khiếu nại/quyết toán > Kịch bản 1: Renter đang PICKED_UP — Admin khóa tài khoản đồng thời Owner xác nhận trả đồ  327ms
+   ✓ E4-F2-T4 (#280): Kiểm thử đồng thời PostgreSQL thật cho kiểm duyệt Q9 + đặt thuê/trả đồ/khiếu nại/quyết toán > Kịch bản 2b: RETURNED còn cọc HOLD + DamageClaim UNDER_REVIEW — đình chỉ tin đồng thời đặt thuê mới và quyết toán  353ms
+   ✓ E4-F2-T4 (#280): Kiểm thử đồng thời PostgreSQL thật cho kiểm duyệt Q9 + đặt thuê/trả đồ/khiếu nại/quyết toán > Kịch bản 2c: RETURNED chưa quyết toán — khóa tài khoản đồng thời mở khiếu nại (openClaim) luôn bị chặn ERR-USR-024  340ms
+ ✓ tests/item-management.test.ts (27 tests) 52ms
+ ✓ tests/notifications.test.ts (20 tests) 39ms
+ ✓ tests/admin-user-moderation.test.ts (13 tests) 730ms
+ ✓ tests/admin-item-moderation.test.ts (11 tests) 592ms
+ ✓ tests/voucher-wallet.test.ts (7 tests) 4000ms
+   ✓ E4-F10-T2 (#315): Ví voucher & áp dụng phiếu tùy chọn khi đặt thuê > AC-016-05: gửi đồng thời hai yêu cầu trên hai món đồ khác nhau dùng cùng một voucher → đúng 1 thành công, 1 thất bại và không tạo đơn  1193ms
+ ✓ tests/condition-report-immutability.test.ts (3 tests) 2921ms
+ ✓ tests/claim-settlement.test.ts (8 tests) 697ms
+ ✓ tests/claim-opening-concurrency.test.ts (3 tests) 3129ms
+   ✓ E4-F3-T5 (#285): Kiểm thử đồng thời PostgreSQL thật khi mở khiếu nại và biên hết hạn > 2 yêu cầu mở khiếu nại đồng thời trên cùng đơn thuê chỉ tạo đúng 1 khiếu nại và gửi NTF-010 đúng 1 lần  377ms
+ ✓ tests/upload-service.test.ts (4 tests) 32ms
+ ✓ tests/upload-cleanup.test.ts (4 tests) 36ms
+ ✓ tests/items-create.test.ts (31 tests) 32ms
+ ✓ tests/claim-opening.test.ts (4 tests) 553ms
+ ✓ tests/mutual-review-routes.test.ts (40 tests) 51ms
+ ✓ tests/claim-settlement-concurrency.test.ts (1 test) 2702ms
+   ✓ E4-F3-T6 (#286): Kiểm thử đồng thời PostgreSQL thật khi phán quyết khiếu nại > gửi đồng thời 2 phán quyết khác nhau cho cùng 1 khiếu nại chỉ 1 có hiệu lực, không trừ tiền hay gửi NTF-011 hai lần  443ms
+ ✓ tests/public-item-service.test.ts (14 tests) 20ms
+ ✓ tests/pickup-points.test.ts (4 tests) 2555ms
+ ✓ tests/condition-report-validation.test.ts (7 tests) 10ms
+ ✓ tests/items-api-route.test.ts (22 tests) 37ms
+ ✓ tests/owner-utilization.test.ts (3 tests) 2268ms
+ ✓ tests/admin-audit-export.service.test.ts (19 tests) 19ms
+ ✓ tests/admin-item-and-audit-routes.test.ts (7 tests) 30ms
+ ✓ tests/deposit-history.test.ts (7 tests) 295ms
+ ✓ tests/handover-routes.test.ts (4 tests) 59ms
+ ✓ tests/item-form-validation.test.ts (8 tests) 18ms
+ ✓ tests/notification-detail.test.ts (13 tests) 51ms
+ ✓ tests/item-search-validation.test.ts (43 tests) 16ms
+stderr | tests/api-contract.test.ts > response API > lỗi chưa phân loại trả SYS-001, không trả thông điệp nội bộ
+[api] unhandled error
+
+stderr | tests/api-contract.test.ts > response API > lỗi Zod trong xử lý nội bộ vẫn là lỗi hệ thống
+[api] unhandled error
+
+ ✓ tests/api-contract.test.ts (41 tests) 37ms
+ ✓ tests/handover-otc.test.ts (7 tests) 17ms
+ ✓ tests/seed.test.ts (6 tests) 19935ms
+   ✓ can reseed demo-only data without duplicating it  3514ms
+   ✓ rolls back the wipe if loading sample data fails  3280ms
+   ✓ exits successfully without altering existing data: audit-only  3424ms
+   ✓ exits successfully without altering existing data: booked-without-ledger  3316ms
+   ✓ exits successfully without altering existing data: ledger  3449ms
+   ✓ covers every advertised calendar duration (1..60 days) including 4-day stove rental  2945ms
+ ✓ tests/item-photo-upload.test.ts (4 tests) 38ms
+ ✓ tests/admin-user-routes.test.ts (4 tests) 17ms
+ ✓ tests/bookings-route.test.ts (12 tests) 27ms
+ ✓ tests/public-listing-page.test.ts (19 tests) 12ms
+ ✓ tests/save-search-date-range-picker.test.ts (6 tests) 28ms
+ ✓ tests/admin-audit-export-route.test.ts (9 tests) 20ms
+ ✓ tests/item-draft.test.ts (5 tests) 9ms
+ ✓ tests/admin-booking-cancel-route.test.ts (5 tests) 17ms
+ ✓ tests/claim-review.test.ts (2 tests) 215ms
+ ✓ tests/bookings-validation.test.ts (15 tests) 13ms
+ ✓ tests/owner-utilization-route.test.ts (5 tests) 22ms
+ ✓ tests/vouchers-route.test.ts (14 tests) 18ms
+ ✓ tests/test-database.test.ts (17 tests) 12ms
+ ✓ tests/admin-audit-pagination.test.ts (3 tests) 231ms
+ ✓ tests/deposit-ledger.test.ts (4 tests) 206ms
+ ✓ tests/notification-pages.test.ts (4 tests) 172ms
+ ✓ tests/admin-audit-export.repository.test.ts (2 tests) 138ms
+ ✓ tests/claim-access.test.ts (5 tests) 16ms
+ ✓ tests/smoke.test.ts (5 tests) 186ms
+ ✓ tests/owner-booking-list.test.ts (3 tests) 26ms
+ ✓ src/features/auth/session-token.test.ts (3 tests) 124ms
+ ✓ tests/notification-row.test.ts (6 tests) 21ms
+ ✓ tests/ui-primitives.test.ts (5 tests) 17ms
+ ✓ src/lib/rbac.test.ts (9 tests) 10ms
+ ✓ tests/admin-user-validation.test.ts (3 tests) 10ms
+stdout | tests/deposit-cron-route.test.ts > deposit settlement cron route > requires the bearer token and invokes settlement for an authorized cron
+[deposits-cron] completed { at: '2026-12-27T07:49:31.521Z', examinedCount: 2, settledCount: 1 }
+
+ ✓ tests/deposit-cron-route.test.ts (2 tests) 16ms
+ ✓ tests/app-shell.test.ts (3 tests) 7ms
+ ✓ tests/skeleton-and-error-pages.test.ts (4 tests) 5ms
+ ✓ src/features/auth/locked-account.test.ts (2 tests) 145ms
+ ✓ src/features/auth/credentials.test.ts (6 tests) 374ms
+ ✓ src/server/middleware/route-access.test.ts (15 tests) 7ms
+
+ Test Files  71 passed (71)
+      Tests  813 passed (813)
+   Start at  07:47:26
+   Duration  127.10s (transform 2.31s, setup 0ms, collect 11.71s, tests 99.43s, environment 14ms, prepare 5.97s)

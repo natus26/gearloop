@@ -1,0 +1,33 @@
+DR-F07 PASS restart 1 - item id 5; API 200 -> 200; owner listings with same ID: 1
+DR-F07 PASS restart 2 - item id 5; API 200 -> 200; owner listings with same ID: 1
+PASS midnight
+{"item":1,"before":"2026-12-27T23:59:59.000Z","after":"2026-12-28T00:00:01.000Z","firstFreeBefore":"2026-12-27","firstFreeAfter":"2026-12-28","expectedAfter":"2026-12-28"}
+PASS deposit
+[
+  {
+    "cap": 50,
+    "item": "Máy ảnh Sony A7 III + lens 28-70mm",
+    "day": "2026-12-27",
+    "replacement": 55000000,
+    "listedPercent": 35,
+    "listed": 19250000,
+    "preview": 19250000,
+    "confirmed": 19250000,
+    "held": 19250000
+  },
+  {
+    "cap": 20,
+    "item": "Máy ảnh Sony A7 III + lens 28-70mm",
+    "day": "2026-12-27",
+    "replacement": 55000000,
+    "listedPercent": 20,
+    "listed": 11000000,
+    "preview": 11000000,
+    "confirmed": 11000000,
+    "held": 11000000
+  }
+]
+DR-F04 PASS: invalid range keeps URL and Sony result; valid range navigates.
+DR-F02 PASS: search 0 -> 1; cancellation delivered 1 NTF-014; edit delivered 0 duplicates.
+DR-F05 PASS: message says to choose; skipped voucher keeps discount 0; chosen voucher reduces price.
+DR-F01 PASS: page 2 uses applied limit 20 with zero duplicate IDs.
