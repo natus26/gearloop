@@ -21,7 +21,7 @@ import {
   resolveBookingPricing,
   type PricingRateTier,
 } from "@/lib/validation/booking";
-import { DEPOSIT_MAX_PERCENT, getTodayUtcDateString } from "@/lib/validation/item";
+import { getTodayUtcDateString } from "@/lib/validation/item";
 import { AppError } from "@/server/errors";
 import type { BookingView } from "@/server/services/booking.service";
 import type { PublicPickupPoint } from "@/server/services/public-item-service";
@@ -34,6 +34,7 @@ export interface BookingRequestFormProps {
   rateTiers: readonly PricingRateTier[];
   replacementValueVnd: number;
   depositPercent: number | null;
+  depositCapPercent: number;
   availabilityWindows: readonly { from: string; to: string }[];
   pickupPoints: readonly PublicPickupPoint[];
   viewerState: BookingViewerState;
@@ -44,6 +45,7 @@ export function BookingRequestForm({
   rateTiers,
   replacementValueVnd,
   depositPercent,
+  depositCapPercent,
   availabilityWindows,
   pickupPoints,
   viewerState,
@@ -98,9 +100,9 @@ export function BookingRequestForm({
       rateTiers,
       replacementValueVnd,
       depositPolicyPercent: depositPercent,
-      depositCapPercent: DEPOSIT_MAX_PERCENT,
+      depositCapPercent,
     });
-  }, [startDate, endDate, rateTiers, replacementValueVnd, depositPercent]);
+  }, [startDate, endDate, rateTiers, replacementValueVnd, depositPercent, depositCapPercent]);
 
   const estimatedDiscountVnd =
     previewPricing && selectedVoucher

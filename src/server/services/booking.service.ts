@@ -49,6 +49,7 @@ import {
   type CancelBookingResult,
 } from "./booking/booking-rules";
 import { appendDepositEntry } from "./deposit-ledger.service";
+import { matchSavedSearchAlertsForItem } from "./saved-search-alert.service";
 
 export type BookingActor = ServiceActor;
 export type { BookingView, CancelBookingResult };
@@ -466,6 +467,10 @@ export async function rejectBookingRequest(
       releasedDepositVnd: heldVnd,
     });
 
+    if (releasedDays > 0) {
+      await matchSavedSearchAlertsForItem(booking.itemId, { tx });
+    }
+
     const detail = await bookingRepository.findBookingById(tx, booking.id);
     if (!detail) {
       throw new AppError("ERR-SYS-001");
@@ -646,6 +651,9 @@ export async function cancelBookingBeforePickup(
         });
       }
 
+      if (releasedDays > 0) {
+        await matchSavedSearchAlertsForItem(booking.itemId, { tx });
+      }
       const detail = await bookingRepository.findBookingById(tx, booking.id);
       if (!detail) {
         throw new AppError("ERR-SYS-001");
@@ -816,6 +824,9 @@ export async function emergencyCancelBookingByAdmin(
         recentOwnerStrikeCount = strikeStatus.recentOwnerStrikeCount;
       }
 
+      if (releasedDays > 0) {
+        await matchSavedSearchAlertsForItem(booking.itemId, { tx });
+      }
       const detail = await bookingRepository.findBookingById(tx, booking.id);
       if (!detail) {
         throw new AppError("ERR-SYS-001");

@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../src/server/repositories/item.repository", () => ({
+  itemRepository: { findPolicyValue: vi.fn().mockResolvedValue(null) },
+}));
+
 vi.mock("../src/server/repositories/public-item-repository", () => ({
   findPublicItems: vi.fn(),
   findPublicItemById: vi.fn(),

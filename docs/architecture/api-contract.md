@@ -344,6 +344,10 @@ Lưu ý: tìm kiếm công khai (US-004) nằm ở `GET /api/items/search` — *
 (danh sách thiết bị của tôi + tạo tin); cho US-003, `/api/items/mine` và `/api/items/mine/:id`
 chỉ hỗ trợ `GET`, còn cập nhật/lưu trữ tin dùng `PATCH /api/items/:id`.
 
+Chi tiết công khai `GET /api/items/:id` trả `depositCapPercent` theo cấu hình hiện hành.
+Nếu tin có chính sách cọc, `deposit.percent` là tỷ lệ thực dùng sau khi áp trần và
+`deposit.amountVnd` là số tiền theo tỷ lệ đó. Khi tạo đơn, máy chủ đọc lại cấu hình.
+
 ### 8.1. Hạng mục chỉ có trong cấu trúc dữ liệu (schema) — chưa phát hành
 
 Không còn hạng mục `CalendarDayKind.BLOCKED` chưa phát hành: luồng Owner chặn/mở ngày bảo trì (`BLOCKED`) đã được triển khai qua `PATCH /api/items/:id` và `/my-items` (`#291` / PR `#372`).

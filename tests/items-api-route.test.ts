@@ -59,6 +59,7 @@ const detailResult: PublicItemDetail = {
   ],
   dailyPriceVnd: 350000,
   deposit: { percent: 30, amountVnd: 8400000 },
+  depositCapPercent: 50,
   availabilityWindows: [
     { from: "2026-12-01", to: "2026-12-05" },
     { from: "2026-12-10", to: "2026-12-12" },

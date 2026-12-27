@@ -125,7 +125,7 @@ export async function findPublicItems(filters: PublicItemFilters): Promise<Publi
   return { items, total };
 }
 
-const itemDetailSelect = {
+const makeItemDetailSelect = () => ({
   id: true,
   title: true,
   description: true,
@@ -164,9 +164,9 @@ const itemDetailSelect = {
     orderBy: { date: "asc" },
     take: FREE_DAYS_LIMIT,
   },
-} satisfies Prisma.ItemSelect;
+} satisfies Prisma.ItemSelect);
 
-export type PublicItemDetailRow = Prisma.ItemGetPayload<{ select: typeof itemDetailSelect }>;
+export type PublicItemDetailRow = Prisma.ItemGetPayload<{ select: ReturnType<typeof makeItemDetailSelect> }>;
 
 export async function findPublicItemById(
   id: number,
@@ -175,7 +175,7 @@ export async function findPublicItemById(
   // Không lọc owner.isActive ở đây: service chịu trách nhiệm kiểm tra chủ bị khóa và chọn mã lỗi.
   return db.item.findFirst({
     where: { id, status: "ACTIVE" },
-    select: itemDetailSelect,
+    select: makeItemDetailSelect(),
   });
 }
 

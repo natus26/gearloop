@@ -18,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { formatPercent, formatVnd } from "@/features/items/format";
 import { SaveSearchAlertCard } from "@/features/items/SaveSearchAlertCard";
 import { listingHref, resolveListingRequest } from "@/features/items/search-state";
+import { ItemSearchForm } from "@/features/items/ItemSearchForm";
 import { getCurrentUser } from "@/lib/auth";
 import {
   listPublicCategories,
@@ -152,11 +153,7 @@ export default async function ItemsPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
-            method="get"
-            action="/items"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
+          <ItemSearchForm>
             <Input
               name="q"
               label="Từ khóa"
@@ -217,7 +214,7 @@ export default async function ItemsPage({
                 </ButtonLink>
               )}
             </div>
-          </form>
+          </ItemSearchForm>
         </CardContent>
       </Card>
 
